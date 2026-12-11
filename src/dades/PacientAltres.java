@@ -1,9 +1,23 @@
 package dades;
 
+/**
+ * Pacient d'altres especialitats. No suma punts extra al grau.
+ *
+ * @author Nom1 Cognom1
+ * @author Nom2 Cognom2
+ */
 public class PacientAltres extends Pacient {
 
     private String descripcio;
 
+    /**
+     * Crea un pacient d'altres.
+     *
+     * @param nom        nom i cognoms
+     * @param edat       edat en anys
+     * @param alergia    true si té al·lèrgia
+     * @param descripcio breu explicació del pacient
+     */
     public PacientAltres(String nom, int edat, boolean alergia, String descripcio) {
         super(nom, edat, alergia);
         this.descripcio = descripcio;
@@ -15,13 +29,13 @@ public class PacientAltres extends Pacient {
     }
 
     /** @return ALTRES */
-    @Override
-    public Especialitat getEspecialitat() {
-        return Especialitat.ALTRES;
+
+    public String getEspecialitat() {
+        return "ALTRES";
     }
 
     /** @return dades del pacient */
-    @Override
+
     public String toString() {
         return super.toString() + " | descripció: " + descripcio;
     }

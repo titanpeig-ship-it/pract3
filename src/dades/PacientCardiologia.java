@@ -1,9 +1,23 @@
 package dades;
 
+/**
+ * Pacient de cardiologia: +0.1 per cada 5 minuts des de l'inici dels símptomes.
+ *
+ * @author Nom1 Cognom1
+ * @author Nom2 Cognom2
+ */
 public class PacientCardiologia extends Pacient {
 
     private int minuts;
 
+    /**
+     * Crea un pacient de cardiologia.
+     *
+     * @param nom     nom i cognoms
+     * @param edat    edat en anys
+     * @param alergia true si té al·lèrgia
+     * @param minuts  minuts des de l'inici dels símptomes
+     */
     public PacientCardiologia(String nom, int edat, boolean alergia, int minuts) {
         super(nom, edat, alergia);
         this.minuts = minuts;
@@ -14,7 +28,7 @@ public class PacientCardiologia extends Pacient {
      *
      * @return grau calculat
      */
-    @Override
+
     public double calcularGrau() {
         return super.calcularGrau() + (minuts / 5) * 0.1;
     }
@@ -25,13 +39,13 @@ public class PacientCardiologia extends Pacient {
     }
 
     /** @return CARDIOLOGIA */
-    @Override
-    public Especialitat getEspecialitat() {
-        return Especialitat.CARDIOLOGIA;
+
+    public String getEspecialitat() {
+        return "CARDIOLOGIA";
     }
 
     /** @return dades del pacient */
-    @Override
+
     public String toString() {
         return super.toString() + " | minuts: " + minuts;
     }

@@ -3,43 +3,25 @@ package dades;
 import java.io.Serializable;
 
 /**
- * Classe abstracta que representa un pacient que arriba a urgències.
- * Conté les dades comunes a tots els pacients i el càlcul base del grau
- * d'urgència (edat / 20), que cada subclasse amplia segons l'especialitat.
+ * Pacient de la sala d'urgències. Classe pare de les quatre especialitats.
  *
  * @author Nom1 Cognom1
  * @author Nom2 Cognom2
- * @version 1.0
  */
 public abstract class Pacient implements Serializable {
 
-    /** Versió per a la serialització. */
-    private static final long serialVersionUID = 1L;
+    private static int comptador = 0; // per donar un codi diferent a cada pacient
 
-    /** Valor del grau quan encara no s'ha fet el cribratge. */
-    public static final double SENSE_GRAU = -1;
-
-    /** Grau d'urgència màxim permès. */
-    public static final double GRAU_MAXIM = 5;
-
-    /** Comptador compartit per generar codis únics (1, 2, 3...). */
-    private static int comptador = 0;
-
-    /** Codi identificador únic del pacient. */
-    private final int codi;
-    /** Nom i cognoms del pacient. */
+    private int codi;
     private String nom;
-    /** Edat en anys. */
     private int edat;
-    /** Indica si té al·lèrgia a algun medicament. */
     private boolean alergia;
-    /** Grau d'urgència (0..5), o SENSE_GRAU si encara no s'ha assignat. */
-    private double grauUrgencia;
+    private double grau; // -1 vol dir que encara no té grau assignat
 
     /**
-     * Crea un pacient nou amb un codi automàtic i sense grau assignat.
+     * Crea un pacient nou amb un codi automàtic i sense grau.
      *
-     * @param nom     nom i cognoms del pacient
+     * @param nom     nom i cognoms
      * @param edat    edat en anys
      * @param alergia true si té al·lèrgia a algun medicament
      */
@@ -49,148 +31,102 @@ public abstract class Pacient implements Serializable {
         this.nom = nom;
         this.edat = edat;
         this.alergia = alergia;
-        this.grauUrgencia = SENSE_GRAU;
+        this.grau = -1;
     }
 
     /**
-     * Constructor de còpia: crea un pacient amb les mateixes dades
-     * (i el mateix codi) que un altre. L'utilitzen els mètodes copia().
+     * Calcula el grau segons l'edat. Les subclasses hi sumen els seus punts.
      *
-     * @param altre pacient que es vol copiar
-     */
-    protected Pacient(Pacient altre) {
-        this.codi = altre.codi;
-        this.nom = altre.nom;
-        this.edat = altre.edat;
-        this.alergia = altre.alergia;
-        this.grauUrgencia = altre.grauUrgencia;
-    }
-
-    /**
-     * Calcula el grau d'urgència base a partir de l'edat (edat / 20).
-     * Les subclasses el sobreescriuen per sumar-hi els punts extra.
-     *
-     * @return grau d'urgència calculat, sense limitar
+     * @return grau calculat
      */
     public double calcularGrau() {
         return edat / 20.0;
     }
 
     /**
-     * Assigna el grau d'urgència al pacient (moment del cribratge),
-     * limitat al màxim de 5.
+     * Assigna el grau d'urgència al pacient (màxim 5).
      */
     public void assignarGrau() {
-        grauUrgencia = Math.min(calcularGrau(), GRAU_MAXIM);
+        grau = calcularGrau();
+        if (grau > 5) {
+            grau = 5;
+        }
     }
 
     /**
-     * Suma x punts al grau d'urgència, sense passar de 5.
-     * Si el pacient encara no té grau assignat, no fa res.
+     * Suma x punts al grau (màxim 5). Si encara no té grau, no fa res.
      *
-     * @param x punts que se sumen al grau
+     * @param x punts a sumar
      */
     public void incrementarGrau(double x) {
-        if (teGrauAssignat()) {
-            grauUrgencia = Math.min(grauUrgencia + x, GRAU_MAXIM);
+        if (grau != -1) {
+            grau = grau + x;
+            if (grau > 5) {
+                grau = 5;
+            }
         }
     }
 
     /**
-     * Indica si el pacient ja ha passat pel cribratge.
+     * Retorna l'especialitat del pacient.
      *
-     * @return true si té grau assignat
+     * @return nom de l'especialitat
      */
-    public boolean teGrauAssignat() {
-        return grauUrgencia != SENSE_GRAU;
+    public abstract String getEspecialitat();
+
+    /**
+     * Posa el comptador al dia després de carregar el fitxer serialitzat,
+     * perquè els atributs static no es guarden.
+     *
+     * @param codiMaxim codi més gran que hi ha a la llista
+     */
+    public static void setComptador(int codiMaxim) {
+        comptador = codiMaxim;
     }
 
-    /**
-     * Retorna l'especialitat a la qual s'ha derivat el pacient.
-     *
-     * @return especialitat del pacient
-     */
-    public abstract Especialitat getEspecialitat();
-
-    /**
-     * Crea una còpia del pacient (del mateix tipus i amb les mateixes dades).
-     *
-     * @return nou objecte igual a aquest
-     */
-    public abstract Pacient copia();
-
-    /**
-     * Actualitza el comptador de codis perquè el següent pacient creat
-     * tingui un codi més gran que tots els existents. S'utilitza després
-     * de carregar un fitxer serialitzat, ja que els atributs static no es guarden.
-     *
-     * @param codiMesGran codi més gran que hi ha a la llista
-     */
-    public static void actualitzarComptador(int codiMesGran) {
-        if (codiMesGran > comptador) {
-            comptador = codiMesGran;
-        }
-    }
-
-    /**
-     * Retorna el codi del pacient.
-     *
-     * @return codi identificador
-     */
+    /** @return codi del pacient */
     public int getCodi() {
         return codi;
     }
 
-    /**
-     * Retorna el nom del pacient.
-     *
-     * @return nom i cognoms
-     */
+    /** @return nom del pacient */
     public String getNom() {
         return nom;
     }
 
-    /**
-     * Retorna l'edat del pacient.
-     *
-     * @return edat en anys
-     */
+    /** @return edat del pacient */
     public int getEdat() {
         return edat;
     }
 
-    /**
-     * Indica si el pacient té al·lèrgia a algun medicament.
-     *
-     * @return true si té al·lèrgia
-     */
-    public boolean teAlergia() {
+    /** @return true si té al·lèrgia */
+    public boolean getAlergia() {
         return alergia;
     }
 
-    /**
-     * Retorna el grau d'urgència actual.
-     *
-     * @return grau (0..5), o SENSE_GRAU si no s'ha assignat
-     */
-    public double getGrauUrgencia() {
-        return grauUrgencia;
+    /** @return grau d'urgència, o -1 si no en té */
+    public double getGrau() {
+        return grau;
     }
 
     /**
-     * Retorna les dades comunes del pacient en forma de text.
+     * Retorna les dades comunes del pacient.
      *
-     * @return text amb codi, especialitat, nom, edat, al·lèrgia i grau
+     * @return text amb les dades
      */
-    @Override
+
     public String toString() {
-        String grau;
-        if (teGrauAssignat()) {
-            grau = String.format("%.2f", grauUrgencia);
+        String text = codi + " - " + getEspecialitat() + " - " + nom + ", " + edat + " anys";
+        if (alergia) {
+            text = text + ", amb al·lèrgia";
         } else {
-            grau = "pendent";
+            text = text + ", sense al·lèrgia";
         }
-        return "[" + codi + "] " + getEspecialitat() + " - " + nom + ", " + edat
-                + " anys, al·lèrgia: " + (alergia ? "sí" : "no") + ", grau: " + grau;
+        if (grau == -1) {
+            text = text + ", grau pendent";
+        } else {
+            text = text + ", grau " + Math.round(grau * 100) / 100.0; // arrodonit a 2 decimals
+        }
+        return text;
     }
 }
